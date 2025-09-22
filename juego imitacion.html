@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de Imitación con Chupitos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #8e44ad, #3498db);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .screen {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            display: none;
+            position: relative;
+        }
+        
+        #welcome-screen {
+            display: block;
+        }
+        
+        .back-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        
+        .btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .btn:hover, .btn:active {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #3498db;
+        }
+        
+        .btn-secondary:hover, .btn-secondary:active {
+            background: #2980b9;
+        }
+        
+        .btn-ready {
+            background: #2ecc71;
+        }
+        
+        .btn-ready:hover, .btn-ready:active {
+            background: #27ae60;
+        }
+        
+        .btn-not-ready {
+            background: #e67e22;
+        }
+        
+        .btn-not-ready:hover, .btn-not-ready:active {
+            background: #d35400;
+        }
+        
+        .btn-gallery {
+            background: #9b59b6;
+        }
+        
+        .btn-gallery:hover, .btn-gallery:active {
+            background: #8e44ad;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+        }
+        
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .camera-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid rgba(255, 255, 255, 0.2);
+            margin: 15px auto;
+            display: block;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .photo-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .player-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .player-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 15px;
+            width: 120px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .player-card.ready {
+            background: rgba(46, 204, 113, 0.3);
+            border: 2px solid #2ecc71;
+        }
+        
+        .player-card.not-ready {
+            background: rgba(231, 126, 34, 0.3);
+            border: 2px solid #e67e22;
+        }
+        
+        .player-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 10px;
+            border: 3px solid white;
+        }
+        
+        .game-area {
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        .timer {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #e74c3c;
+        }
+        
+        .player-to-imitate {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .player-to-imitate img {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #e74c3c;
+            margin-bottom: 15px;
+        }
+        
+        .guess-section {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .guess-player {
+            cursor: pointer;
+            transition: all 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .guess-player:hover, .guess-player:active {
+            transform: scale(1.05);
+        }
+        
+        .guess-player img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid white;
+        }
+        
+        .results {
+            margin-top: 30px;
+        }
+        
+        .score-board {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .status-message {
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .visible {
+            display: block;
+        }
+        
+        /* Mejoras para móviles */
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .screen {
+                padding: 20px;
+            }
+            
+            .player-to-imitate img {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+                margin: 8px;
+            }
+            
+            .back-button {
+                top: 5px;
+                right: 5px;
+                width: 35px;
+                height: 35px;
+            }
+        }
+
+        /* Para dispositivos muy pequeños */
+        @media (max-width: 350px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+            
+            .player-card {
+                width: 100px;
+                padding: 10px;
+            }
+            
+            .player-avatar {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Juego de Imitación con Chupitos</h1>
+            <p class="subtitle">¡Imita, adivina y diviértete con tus amigos!</p>
+        </header>
+        
+        <!-- Botón de volver atrás (siempre visible) -->
+        <button id="global-back-btn" class="back-button hidden">←</button>
+        
+        <!-- Pantalla de bienvenida -->
+        <div id="welcome-screen" class="screen">
+            <h2>¡Bienvenido al juego!</h2>
+            <p>Para comenzar, crea una nueva partida o únete a una existente</p>
+            <div style="margin-top: 30px;">
+                <button id="create-game-btn" class="btn">Crear nueva partida</button>
+                <button id="join-game-btn" class="btn btn-secondary">Unirse a partida</button>
+            </div>
+        </div>
+        
+        <!-- Pantalla de unirse a partida -->
+        <div id="join-screen" class="screen">
+            <h2>Unirse a partida</h2>
+            <div class="form-group">
+                <label for="game-code">Código de partida:</label>
+                <input type="text" id="game-code" placeholder="Ingresa el código de 6 dígitos">
+            </div>
+            <button id="join-with-code-btn" class="btn">Unirse</button>
+            <button class="btn btn-secondary back-btn">Volver</button>
+        </div>
+        
+        <!-- Pantalla de registro de usuario -->
+        <div id="register-screen" class="screen">
+            <h2>Registro de jugador</h2>
+            <div class="form-group">
+                <label for="player-name">Tu nombre:</label>
+                <input type="text" id="player-name" placeholder="¿Cómo te llamas?">
+            </div>
+            <div class="form-group">
+                <label>Tu foto:</label>
+                <video id="camera-view" class="camera-preview" autoplay playsinline></video>
+                <div class="photo-options">
+                    <button id="capture-btn" class="btn">Tomar foto con cámara</button>
+                    <button id="gallery-btn" class="btn btn-gallery">Seleccionar de galería</button>
+                    <input type="file" id="gallery-input" accept="image/*" class="hidden">
+                </div>
+                <canvas id="photo-canvas" class="hidden"></canvas>
+            </div>
+            <button id="start-game-btn" class="btn" disabled>¡Unirse a la partida!</button>
+            <button class="btn btn-secondary back-btn">Volver</button>
+        </div>
+        
+        <!-- Pantalla de lobby -->
+        <div id="lobby-screen" class="screen">
+            <h2>Sala de espera</h2>
+            <p>Código de partida: <strong id="display-game-code">ABCD12</strong></p>
+            <p>Esperando a que los jugadores se unan...</p>
+            
+            <div class="player-list" id="players-container">
+                <!-- Jugadores aparecerán aquí -->
+            </div>
+            
+            <div class="status-message" id="status-message">
+                Esperando que todos estén listos...
+            </div>
+            
+            <button id="ready-btn" class="btn btn-ready">¡Estoy listo!</button>
+            <button id="not-ready-btn" class="btn btn-not-ready hidden">No estoy listo</button>
+
+            <!-- Botón para simular que Carlos está listo (solo para prueba) -->
+            <button id="fix-carlos-btn" class="btn btn-secondary" style="margin-top: 20px;">Simular que Carlos está listo</button>
+        </div>
+        
+        <!-- Pantalla de juego - Imitación -->
+        <div id="game-screen" class="screen">
+            <h2>¡Es tu turno de imitar!</h2>
+            
+            <div class="player-to-imitate">
+                <p>Debes imitar a:</p>
+                <img id="player-to-imitate-img" src="" alt="Jugador a imitar">
+                <h3 id="player-to-imitate-name">Nombre del jugador</h3>
+            </div>
+            
+            <div class="timer" id="imitation-timer">30</div>
+            
+            <p>Imita a este jugador durante 30 segundos</p>
+        </div>
+        
+        <!-- Pantalla de adivinanza -->
+        <div id="guess-screen" class="screen">
+            <h2>¿A quién está imitando?</h2>
+            <p>Selecciona al jugador que crees que está siendo imitado:</p>
+            
+            <div class="guess-section" id="guess-options">
+                <!-- Opciones de adivinanza aparecerán aquí -->
+            </div>
+            
+            <div class="timer" id="guess-timer">15</div>
+        </div>
+        
+        <!-- Pantalla de resultados -->
+        <div id="results-screen" class="screen">
+            <h2>Resultados de la ronda</h2>
+            
+            <div class="results">
+                <p>El jugador <strong id="imitator-result"></strong> estaba imitando a <strong id="imitated-result"></strong></p>
+                
+                <div id="correct-guesses" class="score-board">
+                    <h3>Jugadores que acertaron:</h3>
+                    <!-- Lista de jugadores que acertarán aquí -->
+                </div>
+                
+                <div class="score-board">
+                    <h3>Puntuación actual:</h3>
+                    <div id="score-list">
+                        <!-- Puntuaciones aparecerán aquí -->
+                    </div>
+                </div>
+            </div>
+            
+            <button id="next-round-btn" class="btn">Siguiente ronda</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let playerId = null;
+        let gameCode = null;
+        let players = {};
+        let currentPlayer = null;
+        let playerToImitate = null;
+        let playerAvatar = null;
+        let currentRound = 0;
+        let scores = {};
+        let imitationTimer, guessTimer;
+        let isReady = false;
+        let screenHistory = ['welcome-screen'];
+        
+        // Elementos DOM
+        const screens = document.querySelectorAll('.screen');
+        const globalBackBtn = document.getElementById('global-back-btn');
+        const gameCodeInput = document.getElementById('game-code');
+        const playerNameInput = document.getElementById('player-name');
+        const cameraView = document.getElementById('camera-view');
+        const captureBtn = document.getElementById('capture-btn');
+        const galleryBtn = document.getElementById('gallery-btn');
+        const galleryInput = document.getElementById('gallery-input');
+        const photoCanvas = document.getElementById('photo-canvas');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const playersContainer = document.getElementById('players-container');
+        const readyBtn = document.getElementById('ready-btn');
+        const notReadyBtn = document.getElementById('not-ready-btn');
+        const fixCarlosBtn = document.getElementById('fix-carlos-btn');
+        const statusMessage = document.getElementById('status-message');
+        const displayGameCode = document.getElementById('display-game-code');
+        const imitationTimerEl = document.getElementById('imitation-timer');
+        const guessTimerEl = document.getElementById('guess-timer');
+        const playerToImitateImg = document.getElementById('player-to-imitate-img');
+        const playerToImitateName = document.getElementById('player-to-imitate-name');
+        const guessOptions = document.getElementById('guess-options');
+        const imitatorResult = document.getElementById('imitator-result');
+        const imitatedResult = document.getElementById('imitated-result');
+        const correctGuesses = document.getElementById('correct-guesses');
+        const scoreList = document.getElementById('score-list');
+        
+        // Botones de navegación
+        document.getElementById('create-game-btn').addEventListener('click', createGame);
+        document.getElementById('join-game-btn').addEventListener('click', () => showScreen('join-screen'));
+        document.getElementById('join-with-code-btn').addEventListener('click', joinGame);
+        document.querySelectorAll('.back-btn').forEach(btn => {
+            btn.addEventListener('click', goBack);
+        });
+        
+        globalBackBtn.addEventListener('click', goBack);
+        captureBtn.addEventListener('click', capturePhoto);
+        galleryBtn.addEventListener('click', () => galleryInput.click());
+        galleryInput.addEventListener('change', handleGallerySelect);
+        startGameBtn.addEventListener('click', registerPlayer);
+        readyBtn.addEventListener('click', toggleReady);
+        notReadyBtn.addEventListener('click', toggleReady);
+        fixCarlosBtn.addEventListener('click', fixCarlosStatus);
+        document.getElementById('next-round-btn').addEventListener('click', nextRound);
+        
+        // Funciones del juego
+        function showScreen(screenId) {
+            // Actualizar historial de pantallas
+            screenHistory.push(screenId);
+            
+            // Mostrar u ocultar botón de volver atrás global
+            if (screenId === 'welcome-screen') {
+                globalBackBtn.classList.add('hidden');
+            } else {
+                globalBackBtn.classList.remove('hidden');
+            }
+            
+            // Mostrar la pantalla solicitada
+            screens.forEach(screen => {
+                screen.style.display = screen.id === screenId ? 'block' : 'none';
+            });
+        }
+        
+        function goBack() {
+            if (screenHistory.length > 1) {
+                // Remover la pantalla actual del historial
+                screenHistory.pop();
+                // Mostrar la pantalla anterior
+                showScreen(screenHistory[screenHistory.length - 1]);
+            }
+        }
+        
+        function generateGameCode() {
+            return Math.random().toString(36).substring(2, 8).toUpperCase();
+        }
+        
+        function createGame() {
+            gameCode = generateGameCode();
+            displayGameCode.textContent = gameCode;
+            showScreen('register-screen');
+            initCamera();
+        }
+        
+        function joinGame() {
+            gameCode = gameCodeInput.value.trim().toUpperCase();
+            if (gameCode.length !== 6) {
+                alert('Por favor, ingresa un código válido de 6 caracteres');
+                return;
+            }
+            displayGameCode.textContent = gameCode;
+            showScreen('register-screen');
+            initCamera();
+        }
+        
+        function initCamera() {
+            navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+                .then(stream => {
+                    cameraView.srcObject = stream;
+                })
+                .catch(error => {
+                    console.error('Error accessing camera:', error);
+                    // No mostrar alerta, permitir usar la galería
+                    statusMessage.textContent = 'Cámara no disponible. Usa la opción de galería para seleccionar una foto.';
+                });
+        }
+        
+        function capturePhoto() {
+            const context = photoCanvas.getContext('2d');
+            photoCanvas.width = cameraView.videoWidth;
+            photoCanvas.height = cameraView.videoHeight;
+            context.drawImage(cameraView, 0, 0, photoCanvas.width, photoCanvas.height);
+            
+            playerAvatar = photoCanvas.toDataURL('image/png');
+            captureBtn.textContent = 'Tomar otra foto';
+            startGameBtn.disabled = false;
+            
+            // Detener la cámara
+            if (cameraView.srcObject) {
+                const stream = cameraView.srcObject;
+                const tracks = stream.getTracks();
+                tracks.forEach(track => track.stop());
+                cameraView.srcObject = null;
+            }
+        }
+        
+        function handleGallerySelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    playerAvatar = e.target.result;
+                    
+                    // Mostrar previsualización
+                    const img = new Image();
+                    img.onload = function() {
+                        const context = photoCanvas.getContext('2d');
+                        photoCanvas.width = img.width;
+                        photoCanvas.height = img.height;
+                        context.drawImage(img, 0, 0);
+                        
+                        // Actualizar vista de cámara con la imagen seleccionada
+                        cameraView.srcObject = null;
+                        cameraView.classList.add('hidden');
+                        const previewImg = document.createElement('img');
+                        previewImg.src = playerAvatar;
+                        previewImg.className = 'camera-preview';
+                        cameraView.parentNode.insertBefore(previewImg, cameraView.nextSibling);
+                        
+                        startGameBtn.disabled = false;
+                    };
+                    img.src = playerAvatar;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function registerPlayer() {
+            const playerName = playerNameInput.value.trim();
+            if (!playerName) {
+                alert('Por favor, ingresa tu nombre');
+                return;
+            }
+            
+            if (!playerAvatar) {
+                alert('Por favor, toma una foto o selecciona una de la galería');
+                return;
+            }
+            
+            // Simulamos la generación de un ID único para el jugador
+            playerId = 'player_' + Math.random().toString(36).substr(2, 9);
+            
+            // Guardar en localStorage (simulando base de datos)
+            localStorage.setItem('currentPlayer', JSON.stringify({
+                id: playerId,
+                name: playerName,
+                avatar: playerAvatar,
+                gameCode: gameCode,
+                ready: false
+            }));
+            
+            // Simulamos unirse a la sala (en una app real, esto se conectaría a un servidor)
+            showScreen('lobby-screen');
+            simulatePlayerJoin();
+        }
+        
+        function simulatePlayerJoin() {
+            // Simulamos que hay otros jugadores (en una app real, esto vendría del servidor)
+            const mockPlayers = [
+                { id: 'player_123', name: 'Ana', avatar: 'https://randomuser.me/api/portraits/women/32.jpg', ready: true },
+                { id: 'player_456', name: 'Carlos', avatar: 'https://randomuser.me/api/portraits/men/22.jpg', ready: false },
+                { id: 'player_789', name: 'Laura', avatar: 'https://randomuser.me/api/portraits/women/65.jpg', ready: true }
+            ];
+            
+            // Añadimos el jugador actual
+            const currentPlayerData = JSON.parse(localStorage.getItem('currentPlayer'));
+            players[playerId] = currentPlayerData;
+            
+            // Añadimos jugadores simulados
+            mockPlayers.forEach(player => {
+                players[player.id] = player;
+            });
+            
+            updatePlayersList();
+            updateStatusMessage();
+        }
+        
+        function fixCarlosStatus() {
+            // Simular que Carlos está listo (solo para prueba)
+            if (players['player_456']) {
+                players['player_456'].ready = true;
+                updatePlayersList();
+                updateStatusMessage();
+                
+                // Ocultar el botón después de usarlo
+                fixCarlosBtn.style.display = 'none';
+            }
+        }
+        
+        function updatePlayersList() {
+            playersContainer.innerHTML = '';
+            
+            for (const id in players) {
+                const player = players[id];
+                const playerCard = document.createElement('div');
+                playerCard.className = `player-card ${player.ready ? 'ready' : 'not-ready'}`;
+                playerCard.innerHTML = `
+                    <img src="${player.avatar}" alt="${player.name}" class="player-avatar">
+                    <h3>${player.name}</h3>
+                    <p>${player.ready ? '✅ Listo' : '❌ No listo'}</p>
+                `;
+                playersContainer.appendChild(playerCard);
+            }
+        }
+        
+        function updateStatusMessage() {
+            const allReady = Object.values(players).every(p => p.ready);
+            const readyCount = Object.values(players).filter(p => p.ready).length;
+            const totalCount = Object.keys(players).length;
+            
+            if (allReady) {
+                statusMessage.textContent = '¡Todos están listos! La partida comenzará en breve...';
+                statusMessage.style.background = 'rgba(46, 204, 113, 0.3)';
+                
+                // Simular inicio de partida después de 3 segundos
+                setTimeout(startGame, 3000);
+            } else {
+                statusMessage.textContent = `${readyCount} de ${totalCount} jugadores listos. Esperando al resto...`;
+                statusMessage.style.background = 'rgba(241, 196, 15, 0.3)';
+                
+                // Mostrar quién no está listo
+                const notReadyPlayers = Object.values(players).filter(p => !p.ready).map(p => p.name);
+                if (notReadyPlayers.length > 0) {
+                    statusMessage.innerHTML += `<br><small>Faltan: ${notReadyPlayers.join(', ')}</small>`;
+                }
+            }
+        }
+        
+        function toggleReady() {
+            isReady = !isReady;
+            
+            // Actualizar estado visual de los botones
+            if (isReady) {
+                readyBtn.classList.add('hidden');
+                notReadyBtn.classList.remove('hidden');
+                statusMessage.textContent = 'Estás listo. Esperando al resto de jugadores...';
+            } else {
+                readyBtn.classList.remove('hidden');
+                notReadyBtn.classList.add('hidden');
+                statusMessage.textContent = 'No estás listo. Presiona "Estoy listo" cuando quieras.';
+            }
+            
+            // Actualizar estado del jugador
+            const currentPlayerData = JSON.parse(localStorage.getItem('currentPlayer'));
+            currentPlayerData.ready = isReady;
+            localStorage.setItem('currentPlayer', JSON.stringify(currentPlayerData));
+            
+            players[playerId].ready = isReady;
+            updatePlayersList();
+            updateStatusMessage();
+        }
+        
+        function startGame() {
+            // Inicializar puntuaciones
+            for (const id in players) {
+                scores[id] = 0;
+            }
+            
+            nextRound();
+        }
+        
+        function nextRound() {
+            currentRound++;
+            
+            // Seleccionar jugador actual (simulamos turnos rotativos)
+            const playerIds = Object.keys(players);
+            currentPlayer = playerIds[(currentRound - 1) % playerIds.length];
+            
+            // Seleccionar jugador a imitar (diferente al jugador actual)
+            let possibleTargets = playerIds.filter(id => id !== currentPlayer);
+            playerToImitate = possibleTargets[Math.floor(Math.random() * possibleTargets.length)];
+            
+            // Si es el jugador actual, mostrar pantalla de imitación
+            if (currentPlayer === playerId) {
+                showScreen('game-screen');
+                playerToImitateImg.src = players[playerToImitate].avatar;
+                playerToImitateName.textContent = players[playerToImitate].name;
+                
+                // Iniciar temporizador de imitación
+                let timeLeft = 30;
+                imitationTimerEl.textContent = timeLeft;
+                
+                imitationTimer = setInterval(() => {
+                    timeLeft--;
+                    imitationTimerEl.textContent = timeLeft;
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(imitationTimer);
+                        startGuessPhase();
+                    }
+                }, 1000);
+            } else {
+                // Para otros jugadores, mostrar pantalla de espera
+                showScreen('guess-screen');
+                setupGuessOptions();
+                
+                // Iniciar temporizador de adivinanza
+                let timeLeft = 15;
+                guessTimerEl.textContent = timeLeft;
+                
+                guessTimer = setInterval(() => {
+                    timeLeft--;
+                    guessTimerEl.textContent = timeLeft;
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(guessTimer);
+                        showResults();
+                    }
+                }, 1000);
+            }
+        }
+        
+        function setupGuessOptions() {
+            guessOptions.innerHTML = '';
+            
+            for (const id in players) {
+                if (id !== currentPlayer) { // No incluir al imitador
+                    const player = players[id];
+                    const playerOption = document.createElement('div');
+                    playerOption.className = 'guess-player';
+                    playerOption.innerHTML = `
+                        <img src="${player.avatar}" alt="${player.name}">
+                        <p>${player.name}</p>
+                    `;
+                    playerOption.addEventListener('click', () => makeGuess(id));
+                    guessOptions.appendChild(playerOption);
+                }
+            }
+        }
+        
+        function makeGuess(guessedPlayerId) {
+            clearInterval(guessTimer);
+            
+            // Simulamos las respuestas de otros jugadores
+            const correct = guessedPlayerId === playerToImitate;
+            
+            if (correct) {
+                scores[playerId] += 1; // Punto por adivinar correctamente
+                scores[currentPlayer] += 1; // Punto para el imitador por cada acierto
+            }
+            
+            showResults();
+        }
+        
+        function showResults() {
+            showScreen('results-screen');
+            
+            imitatorResult.textContent = players[currentPlayer].name;
+            imitatedResult.textContent = players[playerToImitate].name;
+            
+            // Mostrar jugadores que acertaron (simulado)
+            correctGuesses.innerHTML = '<h3>Jugadores que acertaron:</h3>';
+            for (const id in players) {
+                if (id !== currentPlayer && id !== playerId) {
+                    // Simulamos que algunos adivinaron correctamente
+                    if (Math.random() > 0.5) {
+                        const playerEl = document.createElement('div');
+                        playerEl.className = 'score-item';
+                        playerEl.textContent = players[id].name;
+                        correctGuesses.appendChild(playerEl);
+                    }
+                }
+            }
+            
+            // Mostrar marcador
+            scoreList.innerHTML = '';
+            for (const id in scores) {
+                const scoreItem = document.createElement('div');
+                scoreItem.className = 'score-item';
+                scoreItem.innerHTML = `
+                    <span>${players[id].name}</span>
+                    <span>${scores[id]} puntos</span>
+                `;
+                scoreList.appendChild(scoreItem);
+            }
+        }
+        
+        function startGuessPhase() {
+            // En una aplicación real, aquí se notificaría al servidor que el tiempo de imitación ha terminado
+            // y se iniciaría la fase de adivinanza para todos los jugadores
+            
+            // Por ahora, vamos directamente a la pantalla de resultados para el imitador
+            showResults();
+        }
+        
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', () => {
+            // Verificar si hay una partida en curso
+            const savedPlayer = localStorage.getItem('currentPlayer');
+            if (savedPlayer) {
+                const playerData = JSON.parse(savedPlayer);
+                playerId = playerData.id;
+                gameCode = playerData.gameCode;
+                
+                showScreen('lobby-screen');
+                displayGameCode.textContent = gameCode;
+                simulatePlayerJoin();
+            }
+            
+            // Mejorar la experiencia táctil en dispositivos móviles
+            document.querySelectorAll('button').forEach(button => {
+                button.addEventListener('touchstart', function() {
+                    this.classList.add('active');
+                });
+                
+                button.addEventListener('touchend', function() {
+                    this.classList.remove('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
